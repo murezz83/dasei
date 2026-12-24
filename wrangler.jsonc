@@ -1,0 +1,10 @@
+{
+  "name": "dasei",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public" },
+  "triggers": { "crons": ["*/5 * * * MON-FRI"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dasei", "database_id": "GANTI_DENGAN_DATABASE_ID" }
+  ]
+}

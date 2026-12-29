@@ -1,4 +1,5 @@
 import { SAHAM, VERIFIKASI } from "./saham.js";
+import { LIBUR } from "./libur.js";
 
 async function chart(sym) {
   const u = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=15m&range=5d`;
@@ -60,6 +61,15 @@ function analisa({ c, last }, emas) {
 function level(a, f) {
   const risk = 1.5 * a.atr;
   return { ...a, sl: f(a.p - risk), tp1: f(a.p + risk), tp2: f(a.p + 2 * risk) };
+}
+
+function bursa() {
+  const tutup = t => [0, 6].includes(new Date(hari(t) + "T00:00:00Z").getUTCDay()) || !!LIBUR[hari(t)];
+  const now = Date.now() / 1000;
+  let n = 1;
+  while (n < 20 && tutup(now + n * 86400)) n++;
+  return { libur: tutup(now), nama: LIBUR[hari(now)] || null, berikut: hari(now + n * 86400),
+    kedaluwarsa: !Object.keys(LIBUR).some(d => d.startsWith(hari(now).slice(0, 4))) };
 }
 
 async function pasar() {
@@ -148,7 +158,7 @@ async function catat(db) {
       .bind(n.hasil, n.r, n.r2, n.tp2, n.selesai, s.kode, s.waktu));
   }
   for (const { x, m } of data) {
-    if (x.sinyal !== "BELI" || Date.now() / 1000 - x.waktu > 2700 || results.some(s => s.kode === x.kode)) continue;
+    if ((x.kode !== "EMAS" && bursa().libur) || x.sinyal !== "BELI" || Date.now() / 1000 - x.waktu > 2700 || results.some(s => s.kode === x.kode)) continue;
     q.push(db.prepare("INSERT OR IGNORE INTO sinyal2(kode,waktu,entry,sl,tp1,tp2,m,b) VALUES(?,?,?,?,?,?,?,?)")
       .bind(x.kode, x.waktu, x.p, x.sl, x.tp1, x.tp2, m, x.tolakB.length ? 0 : 1));
   }
@@ -161,7 +171,7 @@ export default {
     if (path === "/api/sinyal")
       {
       const d = await semua();
-      return Response.json({ verifikasi: VERIFIKASI, ihsg: d.ihsg, data: d.map(d => d.x) }, { headers: { "Cache-Control": "no-store" } });
+      return Response.json({ verifikasi: VERIFIKASI, ihsg: d.ihsg, bursa: bursa(), data: d.map(d => d.x) }, { headers: { "Cache-Control": "no-store" } });
     }
     if (path === "/api/rapor") {
       await siapkan(env.DB);

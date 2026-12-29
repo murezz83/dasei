@@ -18,6 +18,7 @@ nav{display:flex;gap:28px;border-bottom:1px solid var(--line);margin:12px 0 16px
 svg{width:150px;height:56px;fill:none;stroke-width:2}[hidden]{display:none!important}
 </style></head><body><main>
 <h1>DASEI</h1><div class="m">Dashboard Saham dan Emas Indonesia</div><div class="m" id="st">Memuat data…</div>
+<div class="box" id="libur" hidden></div>
 <nav><button class="on" data-tab="sinyal">Sinyal Hari Ini</button><button data-tab="hasil">Rapor Sinyal</button></nav>
 <section id="sinyal">
 <div class="sum" id="sum"></div>
@@ -53,7 +54,9 @@ function kartu(x){
   <a href="https://www.tradingview.com/chart/?symbol=${emas?"OANDA:XAUUSD":"IDX:"+x.kode}" target="_blank" rel="noopener">Buka grafik</a></article>`;
 }
 function render(){
-  if(!D)return;const d=D.data,n=g=>d.filter(g).length;
+  if(!D)return;const d=D.data,n=g=>d.filter(g).length,B=D.bursa;
+  $("libur").hidden=!B.libur&&!B.kedaluwarsa;
+  $("libur").textContent=(B.libur?`Bursa libur hari ini${B.nama?" ("+B.nama+")":""}. Sinyal saham berasal dari data terakhir, jangan dijadikan dasar order. Buka lagi ${new Date(B.berikut+"T12:00:00+07:00").toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"})}.`:"")+(B.kedaluwarsa?" Kalender libur tahun ini belum diisi (src/libur.js).":"");
   $("sum").innerHTML=[["BELI KUAT",n(kuat),"g","Lolos saringan Strategi B"],["BELI",n(x=>x.sinyal==="BELI"&&!kuat(x)),"t","Cek alasan di kartu"],["TAHAN / PANTAU",n(x=>/TAHAN|PANTAU/.test(x.sinyal)),"o","IHSG: "+(D.ihsg||"tidak tersedia")],["JUAL",n(FILTER.Jual),"r","Keluar jika punya barang"]].map(([j,v,c,k])=>`<div class="box"><span class="m">${j}</span><b style="color:var(--${c})">${v}</b><span class="m">${k}</span></div>`).join("");
   $("pills").innerHTML=Object.keys(FILTER).map(k=>`<button class="pill ${k===pilih?"on":""}">${k} (${n(FILTER[k])})</button>`).join("");
   const q=$("cari").value.toLowerCase();

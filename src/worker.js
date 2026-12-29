@@ -1,4 +1,5 @@
 import { SAHAM, VERIFIKASI } from "./saham.js";
+import { porto } from "./porto.js";
 import { LIBUR } from "./libur.js";
 
 async function chart(sym) {
@@ -173,6 +174,7 @@ export default {
       const d = await semua();
       return Response.json({ verifikasi: VERIFIKASI, ihsg: d.ihsg, bursa: bursa(), data: d.map(d => d.x) }, { headers: { "Cache-Control": "no-store" } });
     }
+    if (path === "/api/porto") return porto(req, env);
     if (path === "/api/rapor") {
       await siapkan(env.DB);
       const total = await env.DB.prepare(`SELECT COUNT(*) n, SUM(hasil='TP1') tp1, SUM(kena_tp2) tp2, SUM(hasil='SL') sl,

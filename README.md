@@ -11,3 +11,6 @@ Edit src/saham.js.
 1. Cloudflare dashboard > Storage & Databases > D1 > Create database, nama: dasei.
 2. Salin Database ID, tempel di wrangler.jsonc menggantikan GANTI_DENGAN_DATABASE_ID.
 3. Commit ke GitHub. Tabel dibuat otomatis.
+
+## Portofolio
+Cukup isi nama. Disarankan: Worker dasei > Settings > Variables and Secrets > tambah Secret KODE_CIRCLE agar orang luar tidak bisa melihat atau mengubah data.

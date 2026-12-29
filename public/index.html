@@ -19,12 +19,15 @@ svg{width:150px;height:56px;fill:none;stroke-width:2}[hidden]{display:none!impor
 </style></head><body><main>
 <h1>DASEI</h1><div class="m">Dashboard Saham dan Emas Indonesia</div><div class="m" id="st">Memuat data…</div>
 <div class="box" id="libur" hidden></div>
-<nav><button class="on" data-tab="sinyal">Sinyal Hari Ini</button><button data-tab="hasil">Rapor Sinyal</button></nav>
+<nav><button class="on" data-tab="sinyal">Sinyal Hari Ini</button><button data-tab="porto">Portofolio</button><button data-tab="hasil">Rapor Sinyal</button></nav>
 <section id="sinyal">
 <div class="sum" id="sum"></div>
 <div class="bar" id="pills"></div>
 <div class="bar"><label>Modal Rp <input class="num" id="modal" type="number" value="10000000"></label><label>Risiko % <input class="num" id="risk" type="number" value="1" step="0.5"></label><input id="cari" placeholder="Cari kode, nama, atau sektor…"></div>
 <div class="grid" id="list"></div></section>
+<section id="porto" hidden><div class="box"><div class="m" id="siapa">Memuat portofolio…</div>
+<div class="bar"><input class="num" id="nm" list="daftar" maxlength="20" placeholder="Nama"><datalist id="daftar"></datalist><select class="pill" id="pk" aria-label="Kode"></select><input class="num" id="pl" type="number" min="0" placeholder="Lot / gram"><input class="num" id="pa" type="number" min="0" placeholder="Harga avg"><label>Batas rugi % <input class="num" id="cl" type="number" value="5"></label><button class="pill on" id="simpan">Simpan</button></div>
+<div class="m">Kosongkan nama untuk melihat semua anggota. Emas diisi dalam gram. Isi 0 lot untuk menghapus. Modal dan risiko mengikuti isian di tab Sinyal.</div></div><div class="grid" id="posisi" style="margin-top:14px"></div></section>
 <section id="hasil" hidden><div class="box" id="rapor">Memuat rapor…</div></section>
 <p class="m">Skor mengukur kekuatan teknikal, bukan peluang untung. Sinyal otomatis dari candle 15 menit, data bisa tertunda, dan bukan nasihat keuangan.</p>
 </main><script>
@@ -54,7 +57,7 @@ function kartu(x){
   <a href="https://www.tradingview.com/chart/?symbol=${emas?"OANDA:XAUUSD":"IDX:"+x.kode}" target="_blank" rel="noopener">Buka grafik</a></article>`;
 }
 function render(){
-  if(!D)return;const d=D.data,n=g=>d.filter(g).length,B=D.bursa;
+  if(!D)return;portofolio();const d=D.data,n=g=>d.filter(g).length,B=D.bursa;
   $("libur").hidden=!B.libur&&!B.kedaluwarsa;
   $("libur").textContent=(B.libur?`Bursa libur hari ini${B.nama?" ("+B.nama+")":""}. Sinyal saham berasal dari data terakhir, jangan dijadikan dasar order. Buka lagi ${new Date(B.berikut+"T12:00:00+07:00").toLocaleDateString("id-ID",{timeZone:"Asia/Jakarta",weekday:"long",day:"numeric",month:"long",year:"numeric"})}.`:"")+(B.kedaluwarsa?" Kalender libur tahun ini belum diisi (src/libur.js).":"");
   $("sum").innerHTML=[["BELI KUAT",n(kuat),"g","Lolos saringan Strategi B"],["BELI",n(x=>x.sinyal==="BELI"&&!kuat(x)),"t","Cek alasan di kartu"],["TAHAN / PANTAU",n(x=>/TAHAN|PANTAU/.test(x.sinyal)),"o","IHSG: "+(D.ihsg||"tidak tersedia")],["JUAL",n(FILTER.Jual),"r","Keluar jika punya barang"]].map(([j,v,c,k])=>`<div class="box"><span class="m">${j}</span><b style="color:var(--${c})">${v}</b><span class="m">${k}</span></div>`).join("");
@@ -64,7 +67,7 @@ function render(){
 }
 $("pills").onclick=e=>{const b=e.target.closest("button");if(b){pilih=b.textContent.replace(/ \(\d+\)$/,"");render()}};
 ["cari","modal","risk"].forEach(i=>$(i).oninput=render);
-document.querySelector("nav").onclick=e=>{const t=e.target.dataset.tab;if(!t)return;for(const b of e.currentTarget.children)b.classList.toggle("on",b===e.target);$("sinyal").hidden=t!=="sinyal";$("hasil").hidden=t!=="hasil"};
+document.querySelector("nav").onclick=e=>{const t=e.target.dataset.tab;if(!t)return;for(const b of e.currentTarget.children)b.classList.toggle("on",b===e.target);$("sinyal").hidden=t!=="sinyal";$("hasil").hidden=t!=="hasil";$("porto").hidden=t!=="porto"};
 async function muat(){
   try{const r=await fetch("/api/sinyal");if(!r.ok)throw 0;D=await r.json();render();$("st").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID")+", otomatis tiap 60 detik."}
   catch{$("st").textContent="Gagal mengambil data. Mencoba lagi dalam 60 detik."}
@@ -76,5 +79,42 @@ async function rapor(){
     +riwayat.map(s=>`<div>${jam(s.waktu)} <b>${s.kode}</b> entry ${f(s.entry)}: ${s.kena_tp2?"TP2":s.hasil||"berjalan"}</div>`).join("")}
   catch{$("rapor").textContent="Rapor belum bisa dimuat. Cek pengaturan database D1."}
 }
+let P;
+function saran(x,q){
+  const emas=q.kode==="EMAS",unit=emas?1:100,untung=(x.last/q.avg-1)*100,cl=+$("cl").value;
+  const nilai=x.last*q.lot*unit,pl=(x.last-q.avg)*q.lot*unit;
+  let aksi="TAHAN",w="b",kenapa=`Belum ada sinyal keluar. Pasang stop di Rp${f(x.sl)}.`;
+  if(untung<=-cl){aksi="JUAL (CUT LOSS)";w="r";kenapa=`Rugi sudah melewati batas ${cl}% yang Anda tetapkan.`}
+  else if(x.sinyal==="JUAL"){aksi=untung>0?"JUAL (AMANKAN UNTUNG)":"JUAL";w="r";kenapa="Tren 15 menit berbalik turun."}
+  else if(x.sinyal==="BELI"){
+    if(untung<0){kenapa=`Ada sinyal beli, tapi posisi masih rugi. Hindari average down; stop di Rp${f(x.sl)}.`}
+    else{const jarak=(x.p-x.sl)*unit,sisa=$("modal").value*$("risk").value/100-jarak*q.lot;
+      const tambah=Math.max(0,Math.floor(Math.min(sisa/jarak,($("modal").value-nilai)/(x.last*unit))))||0;
+      if(tambah){aksi="BOLEH TAMBAH";w="g";kenapa=`Maksimal tambah ${tambah} ${emas?"gram":"lot"}. Avg menjadi sekitar Rp${f((q.avg*q.lot+x.last*tambah)/(q.lot+tambah))}, stop Rp${f(x.sl)}.`}
+      else kenapa=`Sinyal beli, tapi batas modal atau risiko sudah penuh. Stop di Rp${f(x.sl)}.`}}
+  else if(x.sinyal==="TAHAN"&&untung>0)kenapa=`Tren masih naik. Trailing stop Rp${f(x.sl)}, ambil sebagian di Rp${f(x.tp1)}.`;
+  return `<article class="card" style="--c:var(--${w})"><div class="row"><b>${q.nama}: ${q.kode}</b><b style="color:var(--${pl<0?"r":"g"})">${des(untung)}%</b></div>
+  <div class="m">${q.lot} ${emas?"gram":"lot"}, avg Rp${f(q.avg)}, sekarang Rp${f(x.last)}</div><div>Nilai Rp${f(nilai)}, untung/rugi Rp${f(pl)}</div>
+  <span class="sig">${aksi}</span><div class="m">${kenapa}</div></article>`;
+}
+function portofolio(){
+  if(!D)return;
+  if(!$("pk").options.length)$("pk").innerHTML=D.data.map(x=>`<option>${x.kode}</option>`).join("");
+  if(!P)return;
+  $("daftar").innerHTML=[...new Set(P.posisi.map(q=>q.nama))].map(n=>`<option value="${n}">`).join("");
+  const nm=$("nm").value.trim().toLowerCase();
+  $("posisi").innerHTML=P.posisi.filter(q=>!nm||q.nama.toLowerCase()===nm).map(q=>{const x=D.data.find(x=>x.kode===q.kode);return x&&!x.error?saran(x,q):`<div class="card">${q.kode}: harga tidak tersedia.</div>`}).join("")||'<p class="m">Belum ada kepemilikan.</p>';
+}
+const simpanan=(k,v)=>{try{return v===undefined?localStorage.getItem(k)||"":localStorage.setItem(k,v)}catch{return ""}};
+async function akun(body){
+  const headers={"Content-Type":"application/json","X-Kode":encodeURIComponent(simpanan("kode"))};
+  try{const r=await fetch("/api/porto",body?{method:"POST",headers,body:JSON.stringify(body)}:{headers});
+    if(r.status===401){$("siapa").innerHTML='Kode circle: <input type="password" id="kc"> (tekan Enter)';$("kc").onchange=e=>{simpanan("kode",e.target.value);akun()};return}
+    if(!r.ok)throw r.status;P=await r.json();$("siapa").textContent="Portofolio circle";portofolio()}
+  catch(e){$("siapa").textContent=e===400?"Isian tidak valid. Nama hanya huruf, angka, dan spasi.":"Gagal menyimpan atau memuat portofolio."}
+}
+$("simpan").onclick=()=>{const nama=$("nm").value.trim();if(!nama||$("pl").value===""){$("siapa").textContent="Isi nama dan lot dulu.";return}simpanan("nama",nama);akun({nama,kode:$("pk").value,lot:+$("pl").value,avg:+$("pa").value})};
+$("nm").value=simpanan("nama");$("nm").oninput=portofolio;
+$("cl").oninput=portofolio;akun();
 muat();rapor();setInterval(muat,60000);setInterval(rapor,300000);
 </script></body></html>

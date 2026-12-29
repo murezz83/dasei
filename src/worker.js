@@ -88,6 +88,15 @@ async function semua() {
     x.tolakB = [!x.macdOk && "MACD belum mendukung", !x.ruang && "terlalu dekat resistance",
       x.kode !== "EMAS" && ihsg !== "naik" && (ihsg ? "IHSG sedang turun" : "data IHSG tidak ada")].filter(Boolean);
   }
+  for (const { c, m, x } of data) {
+    if (!c) continue;
+    const lalu = c.filter(k => hari(k.t) < hari(c.at(-1).t)).at(-1);
+    x.ubah = lalu ? (c.at(-1).c / lalu.c - 1) * 100 : null;
+    x.spark = c.slice(-30).map(k => k.c * m);
+    // skor kekuatan teknikal 0-100, bukan peluang untung
+    x.skor = ({ BELI: 40, TAHAN: 30, PANTAU: 15, JUAL: 0 })[x.sinyal] + (x.r >= 50 && x.r <= 70 ? 20 : 0)
+      + (x.macdOk ? 15 : 0) + (x.ruang ? 10 : 0) + (x.kode !== "EMAS" && x.rvol >= 1.2 ? 15 : 0);
+  }
   data.ihsg = ihsg;
   return data;
 }

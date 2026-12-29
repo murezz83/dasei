@@ -1,61 +1,77 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DASEI: Dashboard Saham dan Emas Indonesia</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3f5f9;--card:#fff;--ink:#17214a;--mute:#5d6684;--line:#d8ddea;--beli:#08775a;--jual:#b4233c;--tahan:#2450b8;--pantau:#8a6100;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1430;--card:#1a2147;--ink:#eef0fa;--mute:#a7aed0;--line:#313a68;--beli:#3fd1a5;--jual:#ff7b8f;--tahan:#86a8ff;--pantau:#f0bd4a}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif}
-main{max-width:920px;margin:auto;padding:16px}h1{font-size:2.4rem;font-weight:800;margin:0}p{margin:4px 0;color:var(--mute)}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}select,input{font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}input{width:140px}
-a{color:var(--tahan)}article{background:var(--card);border-left:8px solid var(--c);border-radius:6px;padding:12px;margin:8px 0}
-.top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}b{font-size:1.15rem}.s{color:var(--c);font-weight:800;font-size:1.3rem}
-.tag{font-size:.8rem;border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:6px}
-.lv{display:grid;grid-template-columns:repeat(4,1fr);margin-top:8px;border-top:3px solid;border-image:linear-gradient(90deg,var(--jual) 25%,var(--mute) 25% 50%,var(--beli) 50%) 1;font-variant-numeric:tabular-nums}
-.lv span{padding-top:4px}.lv small{display:block;color:var(--mute)}
+:root{color-scheme:dark;--bg:#0b0e17;--card:#151b2c;--in:#101524;--line:#283149;--ink:#f1f3f9;--mute:#8a93ab;--g:#54b987;--t:#55b5a6;--o:#e8a33d;--r:#e75062;--b:#4f83f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:16px}h1{margin:0;font-size:1.6rem}.m{color:var(--mute)}a{color:var(--b)}
+nav{display:flex;gap:28px;border-bottom:1px solid var(--line);margin:12px 0 16px}nav button{background:0;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 1rem Inter,sans-serif;padding:10px 0;cursor:pointer}nav .on{color:var(--g);border-color:var(--g)}
+.sum,.grid{display:grid;gap:14px}.sum{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.grid{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+.box,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.box b{display:block;font-size:1.8rem}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0;align-items:center}.pill,input{font:inherit;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:99px;padding:8px 16px}
+.pill{cursor:pointer;font-weight:600}.pill.on{background:var(--g);color:#08140e}#cari{margin-left:auto;border-radius:10px}.num{width:130px;border-radius:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{font-size:.72rem;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:2px 9px;margin-left:6px}
+.ring{width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c) var(--s),var(--line) 0)}.ring span{width:46px;height:46px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800}
+.price{font-size:1.55rem;font-weight:800;margin-top:12px}.price small{font-size:.9rem}.sig{display:inline-block;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border-radius:9px;padding:7px 14px;margin-top:6px}
+.lv{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:var(--in);border-radius:12px;padding:12px;margin:12px 0}.lv small{display:block;color:var(--mute);font-weight:600}.lv b{font-size:1rem}
+svg{width:150px;height:56px;fill:none;stroke-width:2}[hidden]{display:none!important}
 </style></head><body><main>
-<h1>DASEI</h1><p>Dashboard Saham dan Emas Indonesia</p><p id="st">Memuat data…</p>
-<div class="bar">
-<select id="fs" aria-label="Filter sinyal"><option value="">Semua sinyal</option><option>BELI</option><option>TAHAN</option><option>PANTAU</option><option>JUAL</option></select>
-<select id="fy" aria-label="Filter syariah"><option value="">Semua saham</option><option value="true">Syariah</option><option value="false">Non-syariah</option></select>
-<label>Modal Rp <input id="modal" type="number" value="10000000"></label>
-<label>Risiko % <input id="risk" type="number" value="1" step="0.5" style="width:70px"></label>
-</div><div id="list"></div><h2>Rapor sinyal BELI</h2><div id="rapor">Memuat rapor…</div>
-<p>Sinyal dihitung otomatis dari candle 15 menit dan belum diuji historis. Ini bukan rekomendasi atau nasihat keuangan. Data bisa tertunda, jadi cek harga di aplikasi sekuritas sebelum transaksi.</p>
+<h1>DASEI</h1><div class="m">Dashboard Saham dan Emas Indonesia</div><div class="m" id="st">Memuat data…</div>
+<nav><button class="on" data-tab="sinyal">Sinyal Hari Ini</button><button data-tab="hasil">Rapor Sinyal</button></nav>
+<section id="sinyal">
+<div class="sum" id="sum"></div>
+<div class="bar" id="pills"></div>
+<div class="bar"><label>Modal Rp <input class="num" id="modal" type="number" value="10000000"></label><label>Risiko % <input class="num" id="risk" type="number" value="1" step="0.5"></label><input id="cari" placeholder="Cari kode, nama, atau sektor…"></div>
+<div class="grid" id="list"></div></section>
+<section id="hasil" hidden><div class="box" id="rapor">Memuat rapor…</div></section>
+<p class="m">Skor mengukur kekuatan teknikal, bukan peluang untung. Sinyal otomatis dari candle 15 menit, data bisa tertunda, dan bukan nasihat keuangan.</p>
 </main><script>
-const $=id=>document.getElementById(id),f=n=>Math.round(n).toLocaleString("id-ID");
-let D=null;
-function render(){
-  if(!D)return;
-  const rows=D.data.filter(x=>(!$("fs").value||x.sinyal===$("fs").value)&&(!$("fy").value||String(x.syariah)===$("fy").value));
-  const pasar=D.ihsg?`<p>IHSG 15 menit: <strong>${D.ihsg}</strong></p>`:"<p>Data IHSG tidak tersedia.</p>";
-  $("list").innerHTML=pasar+rows.map(x=>{
-    const emas=x.kode==="EMAS",tag=emas?"Acuan dunia, Rp/gram":(x.syariah?"Syariah":"Non-syariah")+(D.verifikasi?"":" (belum dicek)");
-    if(x.error)return `<article style="--c:var(--line)"><b>${x.kode}</b><p>Data gagal dimuat: ${x.error}</p></article>`;
-    const basi=Date.now()/1000-x.waktu>2700;
-    const lot=Math.max(0,Math.floor(Math.min($("modal").value*$("risk").value/100/((x.p-x.sl)*100),$("modal").value/(x.p*100))))||0;
-    const lv=x.sinyal==="BELI"||x.sinyal==="TAHAN";
-    const lab=x.sinyal==="TAHAN"?["Trailing stop","Harga acuan","Target 1","Target 2"]:["Stoploss","Entry","TP1","TP2"];
-    return `<article style="--c:var(--${x.sinyal.toLowerCase()})"><div class="top"><div><b>${x.kode}</b><span class="tag">${tag}</span> <a href="https://www.tradingview.com/chart/?symbol=${emas?"OANDA:XAUUSD":"IDX:"+x.kode}" target="_blank" rel="noopener">Buka grafik</a></div><span class="s">${x.sinyal}</span></div>
-    <div>Rp ${f(x.last)}. ${x.alasan}.</div>
-    <p>RSI ${x.r}${emas?"":`, volume ${x.rvol.toFixed(1)}x rata-rata`}. Candle ${new Date(x.waktu*1000).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} WIB${basi?" (data lama atau pasar tutup)":""}</p>
-    ${lv?`<div class="lv">${[x.sl,x.p,x.tp1,x.tp2].map((v,i)=>`<span><small>${lab[i]}</small>${f(v)}</span>`).join("")}</div>`:""}
-    ${x.sinyal==="BELI"&&!emas?`<p>Maksimal ${lot} lot sesuai modal dan risiko Anda.</p>`:""}
-    ${x.sinyal==="BELI"?(x.tolakB.length?`<p>Tidak lolos Strategi B: ${x.tolakB.join(", ")}.</p>`:"<p><strong>Lolos Strategi B.</strong> Jual separuh di TP1, pindahkan stoploss ke harga beli, sisanya di TP2.</p>"):""}</article>`;
-  }).join("")||"<p>Tidak ada yang cocok. Ubah filter.</p>";
+const $=id=>document.getElementById(id),f=n=>Math.round(n).toLocaleString("id-ID"),des=(n,d=2)=>n.toFixed(d).replace(".",",");
+const jam=t=>new Date(t*1000).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const INFO={EMAS:"Emas dunia (Rp/gram) • Logam Mulia",BBCA:"Bank Central Asia • Keuangan",BBRI:"Bank Rakyat Indonesia • Keuangan",BMRI:"Bank Mandiri • Keuangan",BBNI:"Bank Negara Indonesia • Keuangan",BRIS:"Bank Syariah Indonesia • Keuangan",BTPS:"BTPN Syariah • Keuangan",TLKM:"Telkom Indonesia • Telekomunikasi",ANTM:"Aneka Tambang • Tambang & Emas",ICBP:"Indofood CBP • Konsumer",INDF:"Indofood • Konsumer",UNVR:"Unilever Indonesia • Konsumer",KLBF:"Kalbe Farma • Kesehatan",PTBA:"Bukit Asam • Energi",ADRO:"Alamtri Resources • Energi",INCO:"Vale Indonesia • Tambang",PGAS:"PGN • Energi"};
+const FILTER={Semua:x=>1,Emas:x=>x.kode==="EMAS",Saham:x=>x.kode!=="EMAS",Beli:x=>x.sinyal==="BELI",Tahan:x=>x.sinyal==="TAHAN",Pantau:x=>x.sinyal==="PANTAU",Jual:x=>x.sinyal==="JUAL",Syariah:x=>x.syariah===true,"Non-syariah":x=>x.syariah===false};
+const kuat=x=>x.sinyal==="BELI"&&!x.tolakB.length;
+let D,pilih="Semua";
+function spark(a,c){const lo=Math.min(...a),r=Math.max(...a)-lo||1;return `<svg viewBox="0 0 150 56" aria-hidden="true"><polyline stroke="${c}" points="${a.map((v,i)=>`${i*150/(a.length-1)},${52-(v-lo)/r*48}`).join(" ")}"/></svg>`}
+function kartu(x){
+  const emas=x.kode==="EMAS",nama=INFO[x.kode]||x.kode;
+  const tag=emas?"EMAS":(x.syariah?"SYARIAH":"NON-SYARIAH")+(D.verifikasi?"":"?");
+  if(x.error)return `<div class="card"><b>${x.kode}</b><p class="m">Data gagal dimuat: ${x.error}</p></div>`;
+  const c=`var(--${x.sinyal==="BELI"?(kuat(x)?"g":"t"):x.sinyal==="JUAL"?"r":x.sinyal==="TAHAN"?"b":"o"})`;
+  const lv=x.sinyal==="BELI"||x.sinyal==="TAHAN",tahan=x.sinyal==="TAHAN";
+  const lot=Math.max(0,Math.floor(Math.min($("modal").value*$("risk").value/100/((x.p-x.sl)*100),$("modal").value/(x.p*100))))||0;
+  const bersih=(x.tp1/x.p-1)*100-(emas?0:0.4);
+  return `<article class="card" style="--c:${c};--s:${x.skor}%">
+  <div class="row"><div><b style="font-size:1.3rem">${x.kode}</b><span class="tag" style="color:var(--${emas?"o":"b"})">${tag}</span><div class="m">${nama}</div></div><div class="ring"><span>${x.skor}</span></div></div>
+  <div class="price">Rp${f(x.last)} <small style="color:var(--${x.ubah<0?"r":"g"})">${x.ubah==null?"":(x.ubah>0?"+":"")+des(x.ubah)+"%"}</small></div>
+  <div class="row"><span class="sig">${kuat(x)?"BELI KUAT":x.sinyal}</span>${spark(x.spark,c)}</div>
+  <div class="m">${x.alasan}. RSI ${x.r}. ${jam(x.waktu)} WIB${Date.now()/1000-x.waktu>2700?" (data lama/pasar tutup)":""}</div>
+  ${lv?`<div class="lv"><div><small>${tahan?"HARGA ACUAN":"ENTRY"}</small><b style="color:var(--g)">Rp${f(x.p)}</b></div><div><small>${tahan?"TRAILING STOP":"STOP LOSS"}</small><b style="color:var(--r)">Rp${f(x.sl)}</b></div><div><small>TP1</small><b>Rp${f(x.tp1)}</b></div><div><small>TP2</small><b style="color:var(--b)">Rp${f(x.tp2)}</b></div></div>
+  <div class="row"><span class="m">R:R TP2 1:2</span><span style="color:var(--${bersih>0?"g":"r"})">TP1 ${emas?"kotor, tanpa spread":"setelah fee 0,4%"}: ${des(bersih)}%</span></div>`:""}
+  ${x.sinyal==="BELI"?`<div class="m">${emas?"":`Maksimal ${lot} lot. `}${x.tolakB.length?"Belum BELI KUAT: "+x.tolakB.join(", ")+".":"Jual separuh di TP1, geser stop ke entry."}</div>`:""}
+  <a href="https://www.tradingview.com/chart/?symbol=${emas?"OANDA:XAUUSD":"IDX:"+x.kode}" target="_blank" rel="noopener">Buka grafik</a></article>`;
 }
+function render(){
+  if(!D)return;const d=D.data,n=g=>d.filter(g).length;
+  $("sum").innerHTML=[["BELI KUAT",n(kuat),"g","Lolos saringan Strategi B"],["BELI",n(x=>x.sinyal==="BELI"&&!kuat(x)),"t","Cek alasan di kartu"],["TAHAN / PANTAU",n(x=>/TAHAN|PANTAU/.test(x.sinyal)),"o","IHSG: "+(D.ihsg||"tidak tersedia")],["JUAL",n(FILTER.Jual),"r","Keluar jika punya barang"]].map(([j,v,c,k])=>`<div class="box"><span class="m">${j}</span><b style="color:var(--${c})">${v}</b><span class="m">${k}</span></div>`).join("");
+  $("pills").innerHTML=Object.keys(FILTER).map(k=>`<button class="pill ${k===pilih?"on":""}">${k} (${n(FILTER[k])})</button>`).join("");
+  const q=$("cari").value.toLowerCase();
+  $("list").innerHTML=d.filter(x=>FILTER[pilih](x)&&(x.kode+" "+(INFO[x.kode]||"")).toLowerCase().includes(q)).sort((a,b)=>(b.skor??-1)-(a.skor??-1)).map(kartu).join("")||'<p class="m">Tidak ada yang cocok.</p>';
+}
+$("pills").onclick=e=>{const b=e.target.closest("button");if(b){pilih=b.textContent.replace(/ \(\d+\)$/,"");render()}};
+["cari","modal","risk"].forEach(i=>$(i).oninput=render);
+document.querySelector("nav").onclick=e=>{const t=e.target.dataset.tab;if(!t)return;for(const b of e.currentTarget.children)b.classList.toggle("on",b===e.target);$("sinyal").hidden=t!=="sinyal";$("hasil").hidden=t!=="hasil"};
 async function muat(){
-  try{const r=await fetch("/api/sinyal");if(!r.ok)throw 0;D=await r.json();render();
-    $("st").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID")+", otomatis tiap 60 detik."}
+  try{const r=await fetch("/api/sinyal");if(!r.ok)throw 0;D=await r.json();render();$("st").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID")+", otomatis tiap 60 detik."}
   catch{$("st").textContent="Gagal mengambil data. Mencoba lagi dalam 60 detik."}
 }
 async function rapor(){
   try{const r=await fetch("/api/rapor");if(!r.ok)throw 0;const {total:t,banding:c,riwayat}=await r.json();
-    $("rapor").innerHTML=(t.n?`<p>${t.n} sinyal sudah berhasil dinilai. TP1: ${(t.tp1/t.n*100).toFixed(0)}% (lanjut ke TP2: ${t.tp2} sinyal), stoploss: ${(t.sl/t.n*100).toFixed(0)}%, ditutup akhir hari: ${t.habis}. Rata-rata hasil ${t.r.toFixed(2)}R sebelum biaya.</p>${t.n<100?"<p>Sampelnya masih kecil, jangan dijadikan patokan.</p>":""}`:"<p>Belum ada sinyal yang selesai dinilai.</p>")
-    +(c.n?"<p>Rata-rata per sinyal selesai, sebelum biaya:</p>"+[["Strategi A (aturan awal)",c.a,c.n],["Saringan B saja",c.saring,c.nb],["Jual bertahap saja",c.bertahap,c.n],["Strategi B (saringan + bertahap)",c.b,c.nb]].map(([nama,v,n])=>`<div>${nama}: ${v==null?"belum ada":v.toFixed(2)+"R"} (${n||0} sinyal)</div>`).join("")+"<br>":"")
-    +riwayat.map(s=>`<div>${new Date(s.waktu*1000).toLocaleString("id-ID",{timeZone:"Asia/Jakarta",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})} <strong>${s.kode}</strong> entry ${f(s.entry)}: ${s.kena_tp2?"TP2":s.hasil||"berjalan"}</div>`).join("")}
+    $("rapor").innerHTML=(t.n?`<p>${t.n} sinyal dinilai. TP1 ${(t.tp1/t.n*100).toFixed(0)}%, stoploss ${(t.sl/t.n*100).toFixed(0)}%, ditutup akhir hari ${t.habis}, TP2 ${t.tp2}.</p>`:"<p>Belum ada sinyal yang selesai dinilai.</p>")
+    +(c.n?[["Strategi A (aturan awal)",c.a,c.n],["Saringan B saja",c.saring,c.nb],["Jual bertahap saja",c.bertahap,c.n],["Strategi B",c.b,c.nb]].map(([nm,v,n])=>`<div>${nm}: ${v==null?"belum ada":des(v)+"R"} (${n||0} sinyal)</div>`).join("")+"<p class='m'>Sebelum biaya. Di bawah 100 sinyal, jangan dijadikan patokan.</p>":"")
+    +riwayat.map(s=>`<div>${jam(s.waktu)} <b>${s.kode}</b> entry ${f(s.entry)}: ${s.kena_tp2?"TP2":s.hasil||"berjalan"}</div>`).join("")}
   catch{$("rapor").textContent="Rapor belum bisa dimuat. Cek pengaturan database D1."}
 }
-rapor();setInterval(rapor,300000);
-document.querySelector(".bar").oninput=render;muat();setInterval(muat,60000);
+muat();rapor();setInterval(muat,60000);setInterval(rapor,300000);
 </script></body></html>

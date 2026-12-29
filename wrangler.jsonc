@@ -5,6 +5,6 @@
   "assets": { "directory": "./public" },
   "triggers": { "crons": ["*/5 * * * MON-FRI"] },
   "d1_databases": [
-    { "binding": "DB", "database_name": "dasei", "database_id": "ef5f190d-8bbf-4c0d-8f08-9eb81e614f6e" }
+    { "binding": "DB", "database_name": "dasei", "database_id": "GANTI_DENGAN_DATABASE_ID" }
   ]
 }

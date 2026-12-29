@@ -26,7 +26,7 @@ svg{width:150px;height:56px;fill:none;stroke-width:2}[hidden]{display:none!impor
 <div class="bar"><label>Modal Rp <input class="num" id="modal" type="number" value="10000000"></label><label>Risiko % <input class="num" id="risk" type="number" value="1" step="0.5"></label><input id="cari" placeholder="Cari kode, nama, atau sektor…"></div>
 <div class="grid" id="list"></div></section>
 <section id="porto" hidden><div class="box"><div class="m" id="siapa">Memuat portofolio…</div>
-<div class="bar"><input class="num" id="nm" list="daftar" maxlength="20" placeholder="Nama"><datalist id="daftar"></datalist><select class="pill" id="pk" aria-label="Kode"></select><input class="num" id="pl" type="number" min="0" placeholder="Lot / gram"><input class="num" id="pa" type="number" min="0" placeholder="Harga avg"><label>Batas rugi % <input class="num" id="cl" type="number" value="5"></label><button class="pill on" id="simpan">Simpan</button></div>
+<div class="bar"><input class="num" id="nm" list="daftar" maxlength="20" placeholder="Nama"><datalist id="daftar"></datalist><input class="num" id="pk" list="kode" maxlength="4" placeholder="Kode saham"><datalist id="kode"></datalist><input class="num" id="pl" type="number" min="0" placeholder="Lot / gram"><input class="num" id="pa" type="number" min="0" placeholder="Harga avg"><label>Batas rugi % <input class="num" id="cl" type="number" value="5"></label><button class="pill on" id="simpan">Simpan</button></div>
 <div class="m">Kosongkan nama untuk melihat semua anggota. Emas diisi dalam gram. Isi 0 lot untuk menghapus. Modal dan risiko mengikuti isian di tab Sinyal.</div></div><div class="grid" id="posisi" style="margin-top:14px"></div></section>
 <section id="hasil" hidden><div class="box" id="rapor">Memuat rapor…</div></section>
 <p class="m">Skor mengukur kekuatan teknikal, bukan peluang untung. Sinyal otomatis dari candle 15 menit, data bisa tertunda, dan bukan nasihat keuangan.</p>
@@ -97,13 +97,21 @@ function saran(x,q){
   <div class="m">${q.lot} ${emas?"gram":"lot"}, avg Rp${f(q.avg)}, sekarang Rp${f(x.last)}</div><div>Nilai Rp${f(nilai)}, untung/rugi Rp${f(pl)}</div>
   <span class="sig">${aksi}</span><div class="m">${kenapa}</div></article>`;
 }
+const LAIN={};
+function harga(k){
+  const ada=D.data.find(x=>x.kode===k);if(ada)return ada;
+  const c=LAIN[k]||(LAIN[k]={t:0});
+  if(Date.now()-c.t>55000){c.t=Date.now();
+    fetch("/api/saham?kode="+k).then(r=>r.json()).catch(()=>({error:1})).then(x=>{c.x=x;portofolio()})}
+  return c.x;
+}
 function portofolio(){
   if(!D)return;
-  if(!$("pk").options.length)$("pk").innerHTML=D.data.map(x=>`<option>${x.kode}</option>`).join("");
+  if(!$("kode").options.length)$("kode").innerHTML=D.data.map(x=>`<option value="${x.kode}">`).join("");
   if(!P)return;
   $("daftar").innerHTML=[...new Set(P.posisi.map(q=>q.nama))].map(n=>`<option value="${n}">`).join("");
   const nm=$("nm").value.trim().toLowerCase();
-  $("posisi").innerHTML=P.posisi.filter(q=>!nm||q.nama.toLowerCase()===nm).map(q=>{const x=D.data.find(x=>x.kode===q.kode);return x&&!x.error?saran(x,q):`<div class="card">${q.kode}: harga tidak tersedia.</div>`}).join("")||'<p class="m">Belum ada kepemilikan.</p>';
+  $("posisi").innerHTML=P.posisi.filter(q=>!nm||q.nama.toLowerCase()===nm).map(q=>{const x=harga(q.kode);return !x?`<div class="card">${q.kode}: memuat harga…</div>`:!x.error?saran(x,q):`<div class="card">${q.kode}: harga tidak tersedia. Cek kodenya.</div>`}).join("")||'<p class="m">Belum ada kepemilikan.</p>';
 }
 const simpanan=(k,v)=>{try{return v===undefined?localStorage.getItem(k)||"":localStorage.setItem(k,v)}catch{return ""}};
 async function akun(body){
@@ -113,7 +121,7 @@ async function akun(body){
     if(!r.ok)throw r.status;P=await r.json();$("siapa").textContent="Portofolio circle";portofolio()}
   catch(e){$("siapa").textContent=e===400?"Isian tidak valid. Nama hanya huruf, angka, dan spasi.":"Gagal menyimpan atau memuat portofolio."}
 }
-$("simpan").onclick=()=>{const nama=$("nm").value.trim();if(!nama||$("pl").value===""){$("siapa").textContent="Isi nama dan lot dulu.";return}simpanan("nama",nama);akun({nama,kode:$("pk").value,lot:+$("pl").value,avg:+$("pa").value})};
+$("simpan").onclick=()=>{const nama=$("nm").value.trim();if(!nama||$("pl").value===""){$("siapa").textContent="Isi nama dan lot dulu.";return}simpanan("nama",nama);const kode=$("pk").value.trim().toUpperCase();if(!/^(EMAS|[A-Z]{4})$/.test(kode)){$("siapa").textContent="Kode saham harus 4 huruf, atau EMAS.";return}akun({nama,kode,lot:+$("pl").value,avg:+$("pa").value})};
 $("nm").value=simpanan("nama");$("nm").oninput=portofolio;
 $("cl").oninput=portofolio;akun();
 muat();rapor();setInterval(muat,60000);setInterval(rapor,300000);

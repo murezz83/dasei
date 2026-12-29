@@ -174,6 +174,12 @@ export default {
       const d = await semua();
       return Response.json({ verifikasi: VERIFIKASI, ihsg: d.ihsg, bursa: bursa(), data: d.map(d => d.x) }, { headers: { "Cache-Control": "no-store" } });
     }
+    if (path === "/api/saham") {
+      const kode = new URL(req.url).searchParams.get("kode") || "";
+      if (!/^[A-Z]{4}$/.test(kode)) return new Response("Kode tidak valid", { status: 400 });
+      try { return Response.json({ kode, ...level(analisa(await chart(kode + ".JK")), bulat) }); }
+      catch (e) { return Response.json({ kode, error: e.message }); }
+    }
     if (path === "/api/porto") return porto(req, env);
     if (path === "/api/rapor") {
       await siapkan(env.DB);

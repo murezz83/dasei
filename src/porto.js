@@ -1,5 +1,3 @@
-import { SAHAM } from "./saham.js";
-
 // Tanpa login: cukup nama. Jika secret KODE_CIRCLE diisi, kode itu wajib dikirim.
 export async function porto(req, env) {
   if (env.KODE_CIRCLE && req.headers.get("X-Kode") !== encodeURIComponent(env.KODE_CIRCLE))
@@ -8,7 +6,7 @@ export async function porto(req, env) {
   if (req.method === "POST") {
     if (!req.headers.get("Content-Type")?.startsWith("application/json")) return new Response("Ditolak", { status: 415 });
     const { nama, kode, lot, avg } = await req.json();
-    if (!/^[A-Za-z0-9 ]{1,20}$/.test(nama) || !(kode === "EMAS" || Object.hasOwn(SAHAM, kode)) || !(lot >= 0) || (lot > 0 && !(avg > 0)))
+    if (!/^[A-Za-z0-9 ]{1,20}$/.test(nama) || !/^(EMAS|[A-Z]{4})$/.test(kode) || !(lot >= 0) || (lot > 0 && !(avg > 0)))
       return new Response("Isian tidak valid", { status: 400 });
     await (lot === 0
       ? env.DB.prepare("DELETE FROM porto2 WHERE nama=? AND kode=?").bind(nama.trim(), kode)
